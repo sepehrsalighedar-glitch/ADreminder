@@ -16,7 +16,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
-          Invoke-WebRequest -Uri 'https://tmpfiles.org/dl/1798723094.6ada4388a0359f9e/wyeWAeXFdlHY/adreminder-0.1.225-windows-source.zip' -OutFile 'ADreminder-0.1.225-windows-source.zip'
+          Invoke-WebRequest -Uri 'https://filebin.net/adreminder225/ADreminder-0.1.225-windows-source.zip' -OutFile 'ADreminder-0.1.225-windows-source.zip'
           Expand-Archive -Path 'ADreminder-0.1.225-windows-source.zip' -DestinationPath 'src' -Force
       - uses: subosito/flutter-action@v2
         with:
