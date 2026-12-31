@@ -1,9 +1,10 @@
+
 ; ADreminder — Inno Setup installer script
-; Sourced from the release payload (ADreminder-0.1.225-windows-x64.zip).
+; Sourced from the release payload (ADreminder-0.1.226-windows-x64.zip).
 ; Built by .github/workflows/windows-installer.yml on windows-latest.
 
 #define MyAppName "ADreminder"
-#define MyAppVersion "0.1.225"
+#define MyAppVersion "0.1.226"
 #define MyAppPublisher "Sepehr Salighedar"
 #define MyAppExeName "reminder.exe"
 
@@ -16,7 +17,7 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=.
-OutputBaseFilename=ADreminder-0.1.225-windows-x64-setup
+OutputBaseFilename=ADreminder-0.1.226-windows-x64-setup
 SetupIconFile=app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
