@@ -17,17 +17,17 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $urls = @(
-            'https://filebin.net/adreminder225/ADreminder-0.1.225-windows-source.zip',
-            'https://tmpfiles.org/dl/1798724229.81928a266ce8d3d8/w0e1AJbHUH76/adreminder-0.1.225-windows-source.zip'
+            'https://filebin.net/adreminder226/ADreminder-0.1.226-windows-source.zip',
+            'https://tmpfiles.org/dl/wQesA0vICTi0/adreminder-0.1.226-windows-source.zip'
           )
           $ok = $false
           foreach ($u in $urls) {
             Write-Host "Downloading $u"
-            curl.exe -L --fail --silent --show-error --retry 3 --retry-delay 5 -o 'ADreminder-0.1.225-windows-source.zip' $u
-            if ($LASTEXITCODE -eq 0 -and (Test-Path 'ADreminder-0.1.225-windows-source.zip') -and ((Get-Item 'ADreminder-0.1.225-windows-source.zip').Length -gt 1000000)) { $ok = $true; break }
+            curl.exe -L --fail --silent --show-error --retry 3 --retry-delay 5 -o 'ADreminder-0.1.226-windows-source.zip' $u
+            if ($LASTEXITCODE -eq 0 -and (Test-Path 'ADreminder-0.1.226-windows-source.zip') -and ((Get-Item 'ADreminder-0.1.226-windows-source.zip').Length -gt 1000000)) { $ok = $true; break }
           }
           if (-not $ok) { throw 'Could not download source archive' }
-          Expand-Archive -Path 'ADreminder-0.1.225-windows-source.zip' -DestinationPath 'src' -Force
+          Expand-Archive -Path 'ADreminder-0.1.226-windows-source.zip' -DestinationPath 'src' -Force
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.44.1'
@@ -41,22 +41,25 @@ jobs:
         run: |
           flutter config --enable-windows-desktop
           flutter pub get
-          & .\tool\build_windows.ps1 -SkipTests
+          & ./tool/build_windows.ps1 -SkipTests
       - name: Package
         shell: pwsh
         run: |
-          Compress-Archive -Path 'src\build\windows\x64\runner\Release\*' -DestinationPath 'ADreminder-0.1.225-windows-x64.zip' -Force
+          $ErrorActionPreference = 'Stop'
+          $release = 'src/build/windows/x64/runner/Release'
+          # VC++ runtime app-local, so the app runs without the VC redistributable.
+          foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
+            $target = Join-Path $release $dll
+            if (-not (Test-Path $target)) { Copy-Item (Join-Path "$env:SystemRoot/System32" $dll) $target }
+          }
+          Compress-Archive -Path "$release/*" -DestinationPath 'ADreminder-0.1.226-windows-x64.zip' -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: ADreminder-0.1.225-windows-x64
-          path: ADreminder-0.1.225-windows-x64.zip
+          name: ADreminder-0.1.226-windows-x64
+          path: ADreminder-0.1.226-windows-x64.zip
       - name: Release asset
-        continue-on-error: true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.225 ADreminder-0.1.225-windows-x64.zip --title 'ADreminder 0.1.225 Windows' --notes 'Windows x64 build of ADreminder 0.1.225' --repo ${{ github.repository }}
-          if ($LASTEXITCODE -ne 0) {
-            gh release upload windows-0.1.225 ADreminder-0.1.225-windows-x64.zip --clobber --repo ${{ github.repository }}
-          }
+          gh release create windows-0.1.226 ADreminder-0.1.226-windows-x64.zip --title 'ADreminder 0.1.226 Windows' --notes 'Windows x64 build of ADreminder 0.1.226: starts without the system icu.dll, so Windows 10 before 1903 works too.' --repo ${{ github.repository }}
