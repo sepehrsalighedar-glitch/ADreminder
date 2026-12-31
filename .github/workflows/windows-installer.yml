@@ -1,3 +1,4 @@
+
 name: Windows installer
 
 on:
@@ -42,9 +43,8 @@ jobs:
           name: ADreminder-0.1.225-windows-x64-setup
           path: ADreminder-0.1.225-windows-x64-setup.exe
       - name: Release asset
-        continue-on-error: true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload windows-0.1.225 ADreminder-0.1.225-windows-x64-setup.exe --clobber --repo ${{ github.repository }}
+          gh release create windows-0.1.225-setup ADreminder-0.1.225-windows-x64-setup.exe --title 'ADreminder 0.1.225 Windows installer' --notes 'Windows x64 setup (Inno Setup) of ADreminder 0.1.225' --repo ${{ github.repository }}
