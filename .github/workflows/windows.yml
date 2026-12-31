@@ -17,8 +17,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $urls = @(
-            'https://filebin.net/adreminder226/ADreminder-0.1.226-windows-source.zip',
-            'https://tmpfiles.org/dl/wQesA0vICTi0/adreminder-0.1.226-windows-source.zip'
+            'https://filebin.net/adreminder226b/ADreminder-0.1.226-windows-source.zip',
+            'https://tmpfiles.org/dl/wreiAY3vt40S/adreminder-0.1.226-windows-source.zip'
           )
           $ok = $false
           foreach ($u in $urls) {
