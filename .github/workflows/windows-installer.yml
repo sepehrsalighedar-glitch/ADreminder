@@ -1,0 +1,50 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download app payload from release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe -L --fail --silent --show-error --retry 3 -o app.zip 'https://github.com/sepehrsalighedar-glitch/ADreminder/releases/download/windows-0.1.225/ADreminder-0.1.225-windows-x64.zip'
+          Expand-Archive -Path 'app.zip' -DestinationPath 'payload' -Force
+          if (-not (Test-Path 'payload\reminder.exe')) { throw 'payload missing reminder.exe' }
+      - name: Extract app icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          $ico = [System.Drawing.Icon]::ExtractAssociatedIcon((Join-Path $PWD 'payload\reminder.exe'))
+          $fs = [System.IO.File]::Create((Join-Path $PWD 'app.ico'))
+          $ico.Save($fs)
+          $fs.Close()
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $iscc 'installer.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ADreminder-0.1.225-windows-x64-setup
+          path: ADreminder-0.1.225-windows-x64-setup.exe
+      - name: Release asset
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload windows-0.1.225 ADreminder-0.1.225-windows-x64-setup.exe --clobber --repo ${{ github.repository }}
