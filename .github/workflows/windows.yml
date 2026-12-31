@@ -1,3 +1,4 @@
+
 name: Windows build
 
 on:
@@ -15,8 +16,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $ProgressPreference = 'SilentlyContinue'
-          Invoke-WebRequest -Uri 'https://filebin.net/adreminder225/ADreminder-0.1.225-windows-source.zip' -OutFile 'ADreminder-0.1.225-windows-source.zip'
+          $urls = @(
+            'https://filebin.net/adreminder225/ADreminder-0.1.225-windows-source.zip',
+            'https://tmpfiles.org/dl/1798724229.81928a266ce8d3d8/w0e1AJbHUH76/adreminder-0.1.225-windows-source.zip'
+          )
+          $ok = $false
+          foreach ($u in $urls) {
+            Write-Host "Downloading $u"
+            curl.exe -L --fail --silent --show-error --retry 3 --retry-delay 5 -o 'ADreminder-0.1.225-windows-source.zip' $u
+            if ($LASTEXITCODE -eq 0 -and (Test-Path 'ADreminder-0.1.225-windows-source.zip') -and ((Get-Item 'ADreminder-0.1.225-windows-source.zip').Length -gt 1000000)) { $ok = $true; break }
+          }
+          if (-not $ok) { throw 'Could not download source archive' }
           Expand-Archive -Path 'ADreminder-0.1.225-windows-source.zip' -DestinationPath 'src' -Force
       - uses: subosito/flutter-action@v2
         with:
