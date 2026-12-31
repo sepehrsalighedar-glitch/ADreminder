@@ -31,7 +31,7 @@ jobs:
         run: |
           flutter config --enable-windows-desktop
           flutter pub get
-          powershell -ExecutionPolicy Bypass -File tool\build_windows.ps1 -SkipTests
+          & .\tool\build_windows.ps1 -SkipTests
       - name: Package
         shell: pwsh
         run: |
