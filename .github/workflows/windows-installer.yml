@@ -16,7 +16,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          curl.exe -L --fail --silent --show-error --retry 3 -o app.zip 'https://github.com/sepehrsalighedar-glitch/ADreminder/releases/download/windows-0.1.228/ADreminder-0.1.228-windows-x64.zip'
+          curl.exe -L --fail --silent --show-error --retry 3 -o app.zip 'https://github.com/sepehrsalighedar-glitch/ADreminder/releases/download/windows-0.1.230/ADreminder-0.1.230-windows-x64.zip'
           Expand-Archive -Path 'app.zip' -DestinationPath 'payload' -Force
           if (-not (Test-Path 'payload\reminder.exe')) { throw 'payload missing reminder.exe' }
       - name: Extract app icon
@@ -40,11 +40,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
       - uses: actions/upload-artifact@v4
         with:
-          name: ADreminder-0.1.228-windows-x64-setup
-          path: ADreminder-0.1.228-windows-x64-setup.exe
+          name: ADreminder-0.1.230-windows-x64-setup
+          path: ADreminder-0.1.230-windows-x64-setup.exe
       - name: Release asset
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.228-setup ADreminder-0.1.228-windows-x64-setup.exe --title 'ADreminder 0.1.228 Windows installer' --notes 'Windows x64 setup (Inno Setup) of ADreminder 0.1.228' --repo ${{ github.repository }}
+          gh release create windows-0.1.230-setup ADreminder-0.1.230-windows-x64-setup.exe --title 'ADreminder 0.1.230 Windows installer' --notes 'Windows x64 setup (Inno Setup) of ADreminder 0.1.230' --repo ${{ github.repository }}
